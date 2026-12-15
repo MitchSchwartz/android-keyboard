@@ -1226,7 +1226,8 @@ public final class InputLogic {
         // isComposingWord() may have changed since we stored wasComposing
         if (mWordComposer.isComposingWord()) {
             if (settingsValues.mAutoCorrectionEnabledPerUserSettings
-                    && Suggest.shouldCodePointAutocorrect(codePoint)) {
+                    && Suggest.shouldCodePointAutocorrect(codePoint,
+                            settingsValues.mAutocorrectOnEnter)) {
                 final String separator = shouldAvoidSendingCode ? LastComposedWord.NOT_A_SEPARATOR
                         : StringUtils.newSingleCodePointString(codePoint);
                 commitCurrentAutoCorrection(settingsValues, separator);

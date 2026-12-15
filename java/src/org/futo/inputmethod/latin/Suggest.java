@@ -312,7 +312,8 @@ public final class Suggest {
     }
 
     // Returns whether the provided codepoint should trigger an autocorrection
-    public static boolean shouldCodePointAutocorrect(final int codePoint) {
+    public static boolean shouldCodePointAutocorrect(final int codePoint,
+            final boolean autocorrectOnEnter) {
         // Dash will never autocorrect because the autocorrect currently doesn't take the dash
         // suffix into account, this leads to it miscorrecting prefixes like "un-" to "in-"
         // because in most cases, "un" is a typo of "in"
@@ -320,7 +321,9 @@ public final class Suggest {
                 // Email addresses should not be corrected
                 codePoint != '@' &&
                 // Code, etc
-                codePoint != '`' && codePoint != '_';
+                codePoint != '`' && codePoint != '_' &&
+                // Enter inserts a new line in some apps, optionally keep the word as typed
+                (autocorrectOnEnter || codePoint != Constants.CODE_ENTER);
     }
 
 
