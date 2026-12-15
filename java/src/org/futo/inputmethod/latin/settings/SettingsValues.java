@@ -103,6 +103,7 @@ public class SettingsValues {
     public final boolean mIsUsingAlternativePeriodKey;
     public final boolean mUseDictionaryKeyBoosting;
     public final boolean mAutocorrectOnEnter;
+    public final boolean mLmAutocorrect;
     public final int mScreenMetrics;
 
     public final boolean mBackspaceDeletesInsertedText;
@@ -187,6 +188,8 @@ public class SettingsValues {
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
         mAutocorrectOnEnter = prefs.getBoolean(Settings.PREF_AUTOCORRECT_ON_ENTER,
                 res.getBoolean(R.bool.config_default_autocorrect_on_enter));
+        mLmAutocorrect = prefs.getBoolean(Settings.PREF_LM_AUTOCORRECT,
+                res.getBoolean(R.bool.config_default_lm_autocorrect));
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);
         mUseDoubleSpacePeriod = prefs.getBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, true)
@@ -577,6 +580,8 @@ public class SettingsValues {
         sb.append("" + mUseDictionaryKeyBoosting);
         sb.append("\n   mAutocorrectOnEnter = ");
         sb.append("" + mAutocorrectOnEnter);
+        sb.append("\n   mLmAutocorrect = ");
+        sb.append("" + mLmAutocorrect);
         sb.append("\n   mScreenMetrics = ");
         sb.append("" + mScreenMetrics);
         sb.append("\n   mBackspaceDeletesInsertedText = ");

@@ -25,6 +25,9 @@
     <bool name="config_default_next_word_prediction">true</bool>
     <!-- Default value for whether pressing Enter (new line) autocorrects the word before it. -->
     <bool name="config_default_autocorrect_on_enter">false</bool>
+    <!-- Default value for whether the AI model may cause a word to be autocorrected. When false,
+         autocorrect only happens if the dictionary alone would have corrected to the same word. -->
+    <bool name="config_default_lm_autocorrect">false</bool>
 
     <integer name="config_delay_in_milliseconds_to_update_shift_state">100</integer>
     <integer name="config_double_space_period_timeout">1100</integer>

@@ -78,6 +78,10 @@
     <string name="autocorrect_on_enter">Autocorrect on Enter</string>
     <!-- Description for the Autocorrect on Enter setting [CHAR LIMIT=65 (two lines) or 30 (fits on one line, preferable)] -->
     <string name="autocorrect_on_enter_summary">Pressing Enter to start a new line also corrects the last word</string>
+    <!-- Title for the setting that lets the AI model autocorrect words [CHAR LIMIT=30] -->
+    <string name="lm_autocorrect">Let AI model autocorrect</string>
+    <!-- Description for the Let AI model autocorrect setting [CHAR LIMIT=65 (two lines) or 30 (fits on one line, preferable)] -->
+    <string name="lm_autocorrect_summary">When off, the AI model only suggests words and never replaces them on its own</string>
 
     <!-- Option to enable using next word suggestions. After the user types a space, with this option on, the keyboard will try to predict the next word. -->
     <string name="bigram_prediction">Next-word suggestions</string>
