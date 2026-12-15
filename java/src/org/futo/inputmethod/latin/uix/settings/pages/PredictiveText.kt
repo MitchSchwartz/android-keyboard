@@ -10,10 +10,13 @@ import androidx.compose.ui.res.stringResource
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.USE_TRANSFORMER_FINETUNING
+import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
+import org.futo.inputmethod.latin.uix.settings.useSharedPrefsInt
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
@@ -92,6 +95,29 @@ val PredictiveTextMenu = UserSettingsMenu(
                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
             }
         ).copy(searchTags = R.string.auto_correction_tags),
+
+        UserSetting(
+            name = R.string.autocorrect_strength,
+            searchTags = R.string.auto_correction_tags,
+            visibilityCheck = { useSharedPrefsBool(Settings.PREF_AUTO_CORRECTION, true).value }
+        ) {
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_AUTOCORRECT_STRENGTH,
+                default = Settings.AUTOCORRECT_STRENGTH_MODEST
+            )
+            val strengths = mapOf(
+                Settings.AUTOCORRECT_STRENGTH_CONSERVATIVE to stringResource(R.string.autocorrect_strength_conservative),
+                Settings.AUTOCORRECT_STRENGTH_MODEST to stringResource(R.string.autocorrect_strength_modest),
+                Settings.AUTOCORRECT_STRENGTH_AGGRESSIVE to stringResource(R.string.autocorrect_strength_aggressive),
+            )
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.autocorrect_strength),
+                options = strengths.keys.toList(),
+                selection = setting.value,
+                onSet = { setting.setValue(it) },
+                getDisplayName = { strengths[it] ?: "?" },
+            )
+        },
 
         userSettingToggleSharedPrefs(
             title = R.string.autocorrect_on_enter,

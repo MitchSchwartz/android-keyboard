@@ -82,6 +82,12 @@
     <string name="lm_autocorrect">Let AI model autocorrect</string>
     <!-- Description for the Let AI model autocorrect setting [CHAR LIMIT=65 (two lines) or 30 (fits on one line, preferable)] -->
     <string name="lm_autocorrect_summary">When off, the AI model only suggests words and never replaces them on its own</string>
+    <!-- Title for the setting that picks how strongly words are autocorrected [CHAR LIMIT=30] -->
+    <string name="autocorrect_strength">Autocorrect strength</string>
+    <!-- Autocorrect strength options [CHAR LIMIT=20] -->
+    <string name="autocorrect_strength_conservative">Conservative</string>
+    <string name="autocorrect_strength_modest">Modest</string>
+    <string name="autocorrect_strength_aggressive">Aggressive</string>
 
     <!-- Option to enable using next word suggestions. After the user types a space, with this option on, the keyboard will try to predict the next word. -->
     <string name="bigram_prediction">Next-word suggestions</string>

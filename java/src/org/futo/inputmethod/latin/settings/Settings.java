@@ -64,6 +64,10 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final String PREF_AUTO_CORRECTION = "pref_key_auto_correction";
     public static final String PREF_AUTOCORRECT_ON_ENTER = "pref_autocorrect_on_enter";
     public static final String PREF_LM_AUTOCORRECT = "pref_lm_autocorrect";
+    public static final String PREF_AUTOCORRECT_STRENGTH = "pref_autocorrect_strength";
+    public static final int AUTOCORRECT_STRENGTH_CONSERVATIVE = 0;
+    public static final int AUTOCORRECT_STRENGTH_MODEST = 1;
+    public static final int AUTOCORRECT_STRENGTH_AGGRESSIVE = 2;
     // PREF_SHOW_SUGGESTIONS_SETTING_OBSOLETE is obsolete. Use PREF_SHOW_SUGGESTIONS instead.
     public static final String PREF_SHOW_SUGGESTIONS_SETTING_OBSOLETE = "show_suggestions_setting";
     public static final String PREF_SHOW_SUGGESTIONS = "show_suggestions";
