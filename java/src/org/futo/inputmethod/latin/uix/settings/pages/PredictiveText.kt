@@ -54,6 +54,13 @@ val PredictiveTextMenu = UserSettingsMenu(
             icon = R.drawable.code
         ).copy(visibilityCheck = visibilityCheckLMEnabled),
 
+        userSettingToggleSharedPrefs(
+            title = R.string.lm_autocorrect,
+            subtitle = R.string.lm_autocorrect_summary,
+            key = Settings.PREF_LM_AUTOCORRECT,
+            default = { booleanResource(R.bool.config_default_lm_autocorrect) }
+        ).copy(visibilityCheck = visibilityCheckLMEnabled),
+
         userSettingDecorationOnly { Tip(stringResource(R.string.prediction_settings_transformer_alpha_notice)) }
             .copy(visibilityCheck = visibilityCheckLMEnabled),
         // }

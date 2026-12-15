@@ -382,6 +382,15 @@ public class LanguageModelFacilitator(
             settingsValues.mIsNumberRowEnabled
         )
 
+        // Unless the user allows it, the language model must not cause an autocorrection. Only
+        // keep the autocorrection if the dictionary on its own would have corrected to the same word.
+        if(!settingsValues.mLmAutocorrect && suggestedWords.mWillAutoCorrect) {
+            val dictCandidate = suggestedWordsDict.autoCorrectCandidate?.mWord
+            val mergedCandidate = suggestedWords.autoCorrectCandidate?.mWord
+            if(dictCandidate == null || dictCandidate != mergedCandidate) {
+                suggestedWords.mWillAutoCorrect = false
+            }
+        }
 
         if(BuildConfig.DEBUG) {
             val dmpw: (SuggestedWordInfo?) -> String = { v -> v?.let { "${it.mWord}:${it.mScore}:${it.mKindAndFlags}:${it.mSourceDict?.mDictType}" } ?: "[null]" }

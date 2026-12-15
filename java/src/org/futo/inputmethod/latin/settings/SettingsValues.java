@@ -102,6 +102,7 @@ public class SettingsValues {
     public final boolean mIsArrowRowEnabled;
     public final boolean mIsUsingAlternativePeriodKey;
     public final boolean mUseDictionaryKeyBoosting;
+    public final boolean mLmAutocorrect;
     public final int mScreenMetrics;
 
     public final boolean mBackspaceDeletesInsertedText;
@@ -184,6 +185,8 @@ public class SettingsValues {
         mIsArrowRowEnabled = prefs.getBoolean(Settings.PREF_ENABLE_ARROW_ROW, false);
         mIsUsingAlternativePeriodKey = prefs.getBoolean(Settings.PREF_ENABLE_ALT_PERIOD_KEY, false) && SettingsValues.altPeriodKeyAllowedForLocale(mLocale);
         mUseDictionaryKeyBoosting = prefs.getBoolean(Settings.PREF_USE_DICT_KEY_BOOSTING, true);
+        mLmAutocorrect = prefs.getBoolean(Settings.PREF_LM_AUTOCORRECT,
+                res.getBoolean(R.bool.config_default_lm_autocorrect));
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);
         mUseDoubleSpacePeriod = prefs.getBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, true)
@@ -572,6 +575,8 @@ public class SettingsValues {
         sb.append("" + mIsUsingAlternativePeriodKey);
         sb.append("\n   mUseDictionaryKeyBoosting = ");
         sb.append("" + mUseDictionaryKeyBoosting);
+        sb.append("\n   mLmAutocorrect = ");
+        sb.append("" + mLmAutocorrect);
         sb.append("\n   mScreenMetrics = ");
         sb.append("" + mScreenMetrics);
         sb.append("\n   mBackspaceDeletesInsertedText = ");
