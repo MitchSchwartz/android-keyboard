@@ -87,6 +87,16 @@ val PredictiveTextMenu = UserSettingsMenu(
         ).copy(searchTags = R.string.auto_correction_tags),
 
         userSettingToggleSharedPrefs(
+            title = R.string.autocorrect_on_enter,
+            subtitle = R.string.autocorrect_on_enter_summary,
+            key = Settings.PREF_AUTOCORRECT_ON_ENTER,
+            default = { booleanResource(R.bool.config_default_autocorrect_on_enter) }
+        ).copy(
+            searchTags = R.string.auto_correction_tags,
+            visibilityCheck = { useSharedPrefsBool(Settings.PREF_AUTO_CORRECTION, true).value }
+        ),
+
+        userSettingToggleSharedPrefs(
             title = R.string.prediction_settings_smart_keyhit_detection,
             subtitle = R.string.prediction_settings_smart_keyhit_detection_subtitle,
             key = Settings.PREF_USE_DICT_KEY_BOOSTING,
