@@ -192,7 +192,9 @@ public class SettingsValues {
         mBlockSlurs = Settings.readBlockSlurs(prefs, res);
         mAutoCorrectEnabled = Settings.readAutoCorrectEnabled(prefs, res);
         final String autoCorrectionThresholdRawValue = mAutoCorrectEnabled
-                ? res.getString(R.string.auto_correction_threshold_mode_index_modest)
+                ? res.getString(autoCorrectStrengthToIndexRes(prefs.getInt(
+                        Settings.PREF_AUTOCORRECT_STRENGTH,
+                        Settings.AUTOCORRECT_STRENGTH_MODEST)))
                 : res.getString(R.string.auto_correction_threshold_mode_index_off);
         mTransformerPredictionEnabled = readTransformerPredictionEnabled(prefs, res);
         mBigramPredictionEnabled = readBigramPredictionEnabled(prefs, res) || mTransformerPredictionEnabled;
@@ -403,6 +405,17 @@ public class SettingsValues {
     private static boolean readTransformerPredictionEnabled(final SharedPreferences prefs,
             final Resources res) {
         return prefs.getBoolean(Settings.PREF_KEY_USE_TRANSFORMER_LM, true);
+    }
+
+    private static int autoCorrectStrengthToIndexRes(final int strength) {
+        switch (strength) {
+            case Settings.AUTOCORRECT_STRENGTH_CONSERVATIVE:
+                return R.string.auto_correction_threshold_mode_index_conservative;
+            case Settings.AUTOCORRECT_STRENGTH_AGGRESSIVE:
+                return R.string.auto_correction_threshold_mode_index_aggressive;
+            default:
+                return R.string.auto_correction_threshold_mode_index_modest;
+        }
     }
 
     private static float readAutoCorrectionThreshold(final Resources res,
