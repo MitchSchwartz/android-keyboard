@@ -823,6 +823,7 @@ fun ActionBar(
     keyboardManagerForAction: KeyboardManagerForAction? = null,
     quickClipState: QuickClipState? = null,
     onQuickClipDismiss: () -> Unit = {},
+    onInlineSuggestionsDismiss: () -> Unit = {},
     needToUseExpandableSuggestionUi: Boolean = false,
     loading: Boolean = false,
 ) {
@@ -899,6 +900,20 @@ fun ActionBar(
                             && inlineSuggestions.isNotEmpty()
                         ) {
                             InlineSuggestions(inlineSuggestions)
+                            IconButton(
+                                onClick = onInlineSuggestionsDismiss,
+                                modifier = Modifier
+                                    .width(42.dp)
+                                    .fillMaxHeight(),
+                                colors = IconButtonDefaults.iconButtonColors(
+                                    contentColor = LocalKeyboardScheme.current.onSurface
+                                )
+                            ) {
+                                Icon(
+                                    painter = painterResource(id = R.drawable.close),
+                                    contentDescription = stringResource(R.string.keyboard_actionbar_dismiss_important_notice_talkback)
+                                )
+                            }
                         } else if(quickClipState != null) {
                             QuickClipView(quickClipState, onQuickClipDismiss)
                         } else if (words != null) {

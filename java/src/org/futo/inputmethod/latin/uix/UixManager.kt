@@ -743,6 +743,7 @@ class UixManager(private val latinIME: LatinIME) {
                             else null
                     },
                     onQuickClipDismiss = { quickClipState.value = null },
+                    onInlineSuggestionsDismiss = { this@UixManager.inlineSuggestions.value = emptyList() },
                     needToUseExpandableSuggestionUi = needToUseExpandableSuggestionUi,
                     loading = latinIME.imeManager.isImeLoading()
                 )
