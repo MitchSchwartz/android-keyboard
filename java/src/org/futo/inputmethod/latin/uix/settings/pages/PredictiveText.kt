@@ -130,26 +130,6 @@ val PredictiveTextMenu = UserSettingsMenu(
             visibilityCheck = { useSharedPrefsBool(Settings.PREF_AUTO_CORRECTION, true).value }
         ),
 
-        UserSetting(name = R.string.space_touch_area) {
-            val setting = useSharedPrefsInt(
-                key = Settings.PREF_SPACE_TOUCH_EXPANSION,
-                default = integerResource(R.integer.config_default_space_touch_expansion)
-            )
-            val sizes = mapOf(
-                0 to stringResource(R.string.space_touch_area_normal),
-                15 to stringResource(R.string.space_touch_area_larger),
-                25 to stringResource(R.string.space_touch_area_large),
-                35 to stringResource(R.string.space_touch_area_largest),
-            )
-            DropDownPickerSettingItem(
-                label = stringResource(R.string.space_touch_area),
-                options = sizes.keys.toList(),
-                selection = setting.value,
-                onSet = { setting.setValue(it) },
-                getDisplayName = { sizes[it] ?: "?" },
-            )
-        },
-
         userSettingToggleSharedPrefs(
             title = R.string.autocorrect_missed_spaces,
             subtitle = R.string.autocorrect_missed_spaces_summary,
