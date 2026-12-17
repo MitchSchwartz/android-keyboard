@@ -1,5 +1,7 @@
 # FUTO Keyboard
 
+> **Modified version.** This fork has been changed from [FUTO's original](https://github.com/futo-org/android-keyboard). The changes add typing, autocorrect, suggestion and spell-check options; see the commit history and [FORK_SPEC.md](FORK_SPEC.md). It is not an official FUTO release, is shared free of charge for non-commercial use, and remains under the [FUTO Source First License 1.1](LICENSE.md).
+
 The goal is to make a good modern keyboard that stays offline and doesn't spy on you. This keyboard is a fork of [LatinIME, The Android Open-Source Keyboard](https://android.googlesource.com/platform/packages/inputmethods/LatinIME), with significant changes made to it.
 
 Check out the [FUTO Keyboard website](https://keyboard.futo.tech/) for downloads and more information.
