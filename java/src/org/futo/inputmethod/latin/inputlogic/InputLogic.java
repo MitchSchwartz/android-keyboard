@@ -71,6 +71,10 @@ import java.util.regex.Pattern;
 
 import javax.annotation.Nonnull;
 import javax.annotation.Nullable;
+import java.util.Arrays;
+import java.util.List;
+import java.util.regex.Matcher;
+import org.futo.inputmethod.latin.Dictionary;
 
 
 /**
@@ -466,6 +470,27 @@ public final class InputLogic {
             return inputTransaction;
         }
 
+        if (suggestionInfo.isKindOf(SuggestedWordInfo.KIND_MISSED_SPACE)) {
+            // Replaces the already committed "one." as well as the word being composed
+            final String typed = mWordComposer.getTypedWord();
+            final int length = suggestion.length();
+            final CharSequence before = mConnection.getTextBeforeCursor(length, 0);
+            if (before != null && before.toString().equals(
+                    suggestion.substring(0, length - typed.length() - 1) + "." + typed)) {
+                mConnection.beginBatchEdit();
+                mConnection.finishComposingText();
+                mWordComposer.reset(true);
+                mConnection.deleteTextBeforeCursor(length);
+                mConnection.commitText(suggestion, 1);
+                mLastComposedWord.deactivate();
+                mConnection.endBatchEdit();
+                insertOrSetPhantomSpace(settingsValues);
+                inputTransaction.setRequiresUpdateSuggestions();
+                inputTransaction.requireShiftUpdate(InputTransaction.SHIFT_UPDATE_NOW);
+            }
+            return inputTransaction;
+        }
+
         if(mWordComposer.isComposingWord()) {
             rememberSuggestedWords(mConnection.getExpectedSelectionStart() - mWordComposer.sizeBeforeCursor(),
                     suggestion, suggestedWords);
@@ -835,6 +860,7 @@ public final class InputLogic {
         if (!suggestedWords.isEmpty()) {
             suggestedWords.mWillAutoCorrect = suggestedWords.mWillAutoCorrect
                     && !mConnection.textBeforeCursorLooksLikeURL();
+            handleMissedSpaceSuggestions(suggestedWords);
             final SuggestedWordInfo suggestedWordInfo;
             if (suggestedWords.mWillAutoCorrect) {
                 suggestedWordInfo = suggestedWords.getInfo(SuggestedWords.INDEX_OF_AUTO_CORRECTION);
@@ -860,6 +886,76 @@ public final class InputLogic {
             // the practice.
             setComposingTextInternal(textWithUnderline, 1);
         }
+    }
+
+    /**
+     * Keeps two-word fixes for a missed space where the user can pick them. Unless allowed, they
+     * are never autocorrected. Also offers "one two" when "one.two" was typed.
+     */
+    private void handleMissedSpaceSuggestions(final SuggestedWords suggestedWords) {
+        if (!mWordComposer.isComposingWord() || mWordComposer.isBatchMode()) return;
+        final SettingsValues settingsValues = Settings.getInstance().getCurrent();
+        final ArrayList<SuggestedWordInfo> words = suggestedWords.mSuggestedWordInfoList;
+
+        if (suggestedWords.mWillAutoCorrect && !settingsValues.mAutocorrectMissedSpaces
+                && words.size() > SuggestedWords.INDEX_OF_AUTO_CORRECTION
+                && words.get(SuggestedWords.INDEX_OF_AUTO_CORRECTION).mWord.indexOf(' ') >= 0) {
+            suggestedWords.mWillAutoCorrect = false;
+        }
+
+        // Move the best two-word suggestion up so that it gets a visible slot in the bar, behind
+        // the autocorrection if there is one.
+        final int slot = SuggestedWords.INDEX_OF_AUTO_CORRECTION
+                + (suggestedWords.mWillAutoCorrect ? 1 : 0);
+        if (!mDictionaryFacilitator.isValidSpellingWord(mWordComposer.getTypedWord())) {
+            for (int i = slot; i < words.size(); i++) {
+                if (words.get(i).mWord.indexOf(' ') >= 0) {
+                    words.add(slot, words.remove(i));
+                    break;
+                }
+            }
+        }
+
+        final String split = getPeriodSplit(settingsValues);
+        if (split == null || words.size() < slot) return;
+        for (final SuggestedWordInfo info : words) {
+            if (info.mWord.equals(split)) return;
+        }
+        words.add(slot, new SuggestedWordInfo(split, "" /* prevWordsContext */,
+                SuggestedWordInfo.MAX_SCORE, SuggestedWordInfo.KIND_MISSED_SPACE,
+                Dictionary.DICTIONARY_USER_TYPED,
+                SuggestedWordInfo.NOT_AN_INDEX /* indexOfTouchPointOfSecondWord */,
+                SuggestedWordInfo.NOT_A_CONFIDENCE /* autoCommitFirstWordConfidence */));
+    }
+
+    // Endings that are more likely a file name or web address than a missed space
+    private static final List<String> NOT_A_MISSED_SPACE = Arrays.asList(
+            "com", "org", "net", "edu", "gov", "io", "co", "ai", "app", "dev", "uk", "ca", "de",
+            "txt", "md", "pdf", "jpg", "png", "js", "py", "java", "kt", "sh", "html", "json");
+
+    private static final Pattern PERIOD_PREFIX = Pattern.compile("(?:^|\\s)([\\p{L}']+)\\.$");
+
+    /** Returns "one two" if the text before the cursor ends in "one.two", otherwise null. */
+    private String getPeriodSplit(final SettingsValues settingsValues) {
+        if (!settingsValues.mInputAttributes.mIsGeneralTextInput
+                || settingsValues.mInputAttributes.mIsUriField
+                || settingsValues.mInputAttributes.mIsEmailField
+                || mWordComposer.isCursorFrontOrMiddleOfComposingWord()) {
+            return null;
+        }
+        final String second = mWordComposer.getTypedWord();
+        if (NOT_A_MISSED_SPACE.contains(second.toLowerCase(Locale.ROOT))) return null;
+        final CharSequence before = mConnection.getTextBeforeCursor(64, 0);
+        if (before == null || !before.toString().endsWith("." + second)) return null;
+        final Matcher matcher = PERIOD_PREFIX.matcher(
+                before.subSequence(0, before.length() - second.length()));
+        if (!matcher.find()) return null;
+        final String first = matcher.group(1);
+        if (!mDictionaryFacilitator.isValidSpellingWord(first)
+                || !mDictionaryFacilitator.isValidSpellingWord(second)) {
+            return null;
+        }
+        return first + " " + second;
     }
 
     /**
