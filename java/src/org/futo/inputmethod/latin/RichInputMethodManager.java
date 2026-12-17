@@ -337,6 +337,10 @@ public class RichInputMethodManager {
         }
     }
 
+    public String getShortcutPackageName() {
+        return mShortcutInputMethodInfo == null ? null : mShortcutInputMethodInfo.getPackageName();
+    }
+
     public boolean switchToShortcutIme(final InputMethodService context) {
         if (mShortcutInputMethodInfo == null) {
             return false;
