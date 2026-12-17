@@ -5,15 +5,19 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.booleanResource
+import androidx.compose.ui.res.integerResource
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.uix.USE_TRANSFORMER_FINETUNING
+import org.futo.inputmethod.latin.uix.settings.DropDownPickerSettingItem
 import org.futo.inputmethod.latin.uix.settings.NavigationItemStyle
 import org.futo.inputmethod.latin.uix.settings.Tip
+import org.futo.inputmethod.latin.uix.settings.UserSetting
 import org.futo.inputmethod.latin.uix.settings.UserSettingsMenu
 import org.futo.inputmethod.latin.uix.settings.useSharedPrefsBool
+import org.futo.inputmethod.latin.uix.settings.useSharedPrefsInt
 import org.futo.inputmethod.latin.uix.settings.userSettingDecorationOnly
 import org.futo.inputmethod.latin.uix.settings.userSettingNavigationItem
 import org.futo.inputmethod.latin.uix.settings.userSettingToggleDataStore
@@ -85,6 +89,26 @@ val PredictiveTextMenu = UserSettingsMenu(
                     tint = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
             }
         ).copy(searchTags = R.string.auto_correction_tags),
+
+        UserSetting(name = R.string.space_touch_area) {
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_SPACE_TOUCH_EXPANSION,
+                default = integerResource(R.integer.config_default_space_touch_expansion)
+            )
+            val sizes = mapOf(
+                0 to stringResource(R.string.space_touch_area_normal),
+                15 to stringResource(R.string.space_touch_area_larger),
+                25 to stringResource(R.string.space_touch_area_large),
+                35 to stringResource(R.string.space_touch_area_largest),
+            )
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.space_touch_area),
+                options = sizes.keys.toList(),
+                selection = setting.value,
+                onSet = { setting.setValue(it) },
+                getDisplayName = { sizes[it] ?: "?" },
+            )
+        },
 
         userSettingToggleSharedPrefs(
             title = R.string.prediction_settings_smart_keyhit_detection,

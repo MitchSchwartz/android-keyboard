@@ -74,6 +74,13 @@
     <string name="auto_correction_summary">Spacebar and punctuation automatically correct mistyped words</string>
     <!-- Search tags for the setting -->
     <string name="auto_correction_tags">autocorrect</string>
+    <!-- Title for the setting that enlarges the space bar's touch area [CHAR LIMIT=30] -->
+    <string name="space_touch_area">Space bar touch area</string>
+    <!-- Space bar touch area options [CHAR LIMIT=20] -->
+    <string name="space_touch_area_normal">Normal</string>
+    <string name="space_touch_area_larger">Larger</string>
+    <string name="space_touch_area_large">Large</string>
+    <string name="space_touch_area_largest">Largest</string>
 
     <!-- Option to enable using next word suggestions. After the user types a space, with this option on, the keyboard will try to predict the next word. -->
     <string name="bigram_prediction">Next-word suggestions</string>

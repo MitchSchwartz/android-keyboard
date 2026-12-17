@@ -16,6 +16,7 @@
 
 package org.futo.inputmethod.keyboard;
 
+import org.futo.inputmethod.latin.common.Constants;
 import org.futo.inputmethod.latin.settings.Settings;
 import org.futo.inputmethod.latin.settings.SettingsValues;
 
@@ -107,6 +108,12 @@ public class KeyDetector {
 
         final SettingsValues settingsValues = Settings.getInstance().getCurrent();
 
+        final Key expandedSpaceKey = detectExpandedSpaceKey(touchX, touchY,
+                settingsValues.mSpaceTouchExpansion);
+        if (expandedSpaceKey != null) {
+            return expandedSpaceKey;
+        }
+
         if(mBoostedCodePoints != null && !mBoostedCodePoints.isEmpty()) {
             for (final Key key : mKeyboard.getNearestKeys(touchX, touchY)) {
                 if (mBoostedCodePoints.contains(key.getCode())) {
@@ -151,6 +158,42 @@ public class KeyDetector {
             }
         }
         return primaryKey;
+    }
+
+    /**
+     * Returns the space key if the touch point is within its enlarged touch area: a band above the
+     * space bar, and the edge of a period key next to it. Nothing changes visually.
+     *
+     * @param percent size of the extra area, in percent of the space bar height
+     */
+    private Key detectExpandedSpaceKey(final int touchX, final int touchY, final int percent) {
+        if (percent <= 0) {
+            return null;
+        }
+        for (final Key space : mKeyboard.getSortedKeys()) {
+            if (space.getCode() != Constants.CODE_SPACE) {
+                continue;
+            }
+            final int extra = space.getHeight() * percent / 100;
+            int left = space.getX();
+            int right = space.getX() + space.getWidth();
+            for (final Key key : mKeyboard.getSortedKeys()) {
+                if (key.getCode() != Constants.CODE_PERIOD || key.getY() != space.getY()) {
+                    continue;
+                }
+                if (key.getX() >= space.getX() + space.getWidth()) {
+                    right += extra;
+                } else {
+                    left -= extra;
+                }
+            }
+            if (touchX >= left && touchX < right
+                    && touchY >= space.getY() - extra
+                    && touchY < space.getY() + space.getHeight()) {
+                return space;
+            }
+        }
+        return null;
     }
 
     public void updateBoostedCodePoints(@Nullable Set<Integer> validNextCodePoints) {
