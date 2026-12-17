@@ -1,5 +1,6 @@
 package org.futo.inputmethod.latin.uix.settings.pages
 
+import androidx.compose.ui.res.integerResource
 import android.content.Context
 import android.media.AudioManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -889,6 +890,25 @@ val TypingSettingsMenu = UserSettingsMenu(
                 Text(".", style = Typography.Body.MediumMl, color = MaterialTheme.colorScheme.onBackground.copy(alpha = 0.75f))
             }
         ),
+        UserSetting(name = R.string.space_touch_area) {
+            val setting = useSharedPrefsInt(
+                key = Settings.PREF_SPACE_TOUCH_EXPANSION,
+                default = integerResource(R.integer.config_default_space_touch_expansion)
+            )
+            val sizes = mapOf(
+                0 to stringResource(R.string.space_touch_area_normal),
+                15 to stringResource(R.string.space_touch_area_larger),
+                25 to stringResource(R.string.space_touch_area_large),
+                35 to stringResource(R.string.space_touch_area_largest),
+            )
+            DropDownPickerSettingItem(
+                label = stringResource(R.string.space_touch_area),
+                options = sizes.keys.toList(),
+                selection = setting.value,
+                onSet = { setting.setValue(it) },
+                getDisplayName = { sizes[it] ?: "?" },
+            )
+        },
         userSettingToggleSharedPrefs(
             title = R.string.typing_settings_delete_pasted_text_on_backspace,
             key = Settings.PREF_BACKSPACE_DELETE_INSERTED_TEXT,
