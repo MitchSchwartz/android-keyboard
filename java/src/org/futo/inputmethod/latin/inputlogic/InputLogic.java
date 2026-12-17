@@ -466,6 +466,15 @@ public final class InputLogic {
             return inputTransaction;
         }
 
+        // After an edit inside a word only the part before the cursor is composing. Take in the
+        // whole word, so the picked suggestion replaces it instead of just the first part.
+        if (!suggestionInfo.isKindOf(SuggestedWordInfo.KIND_APP_DEFINED)
+                && !mConnection.hasSelection() && isCursorInsideWord(settingsValues)
+                && !resetComposingWord(settingsValues, true)) {
+            // The word can't be recomposed (it holds a link, for example), so leave it alone.
+            return inputTransaction;
+        }
+
         if(mWordComposer.isComposingWord()) {
             rememberSuggestedWords(mConnection.getExpectedSelectionStart() - mWordComposer.sizeBeforeCursor(),
                     suggestion, suggestedWords);
@@ -2039,6 +2048,14 @@ public final class InputLogic {
     private boolean ensureSuggestionStripCompleted(final SettingsValues settingsValues,
             final String separator) {
         return mIme.ensureSuggestionsCompleted();
+    }
+
+    private boolean isCursorInsideWord(final SettingsValues settingsValues) {
+        final CharSequence before = mConnection.getTextBeforeCursor(1, 0);
+        final CharSequence after = mConnection.getTextAfterCursor(1, 0);
+        return !TextUtils.isEmpty(before) && !TextUtils.isEmpty(after)
+                && !settingsValues.isWordSeparator(Character.codePointBefore(before, before.length()))
+                && !settingsValues.isWordSeparator(Character.codePointAt(after, 0));
     }
 
     public boolean resetComposingWord(
