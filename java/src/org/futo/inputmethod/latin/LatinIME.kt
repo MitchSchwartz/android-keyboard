@@ -940,8 +940,19 @@ class LatinIME : InputMethodServiceCompose(), LatinIMELegacy.SuggestionStripCont
         // TODO: Spell checker service
     }
 
+    /// Tells an external voice input app how tall the keyboard is, so it can match it.
+    /// Apps that don't listen for this are unaffected.
+    private fun shareKeyboardHeightWithVoiceInput() {
+        val target = latinIMELegacy.mRichImm.shortcutPackageName ?: return
+        val height = if(size.value is FloatingKeyboardSize) 0 else uixManager.touchableHeight
+        sendBroadcast(Intent("org.futo.voiceinput.KEYBOARD_HEIGHT")
+            .setPackage(target)
+            .putExtra("height_px", height))
+    }
+
     /// Switch to voice IME or to internal one if it's no longer present.
     fun trySwitchToShortcutIMEorInternal() {
+        shareKeyboardHeightWithVoiceInput()
         if(!latinIMELegacy.mRichImm.switchToShortcutIme(this)) {
             uixManager.activateInternalVoiceIME()
         }
