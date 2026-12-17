@@ -104,6 +104,7 @@ public class SettingsValues {
     public final boolean mUseDictionaryKeyBoosting;
     public final boolean mAutocorrectOnEnter;
     public final boolean mLmAutocorrect;
+    public final int mSpaceTouchExpansion;
     public final int mScreenMetrics;
 
     public final boolean mBackspaceDeletesInsertedText;
@@ -190,6 +191,8 @@ public class SettingsValues {
                 res.getBoolean(R.bool.config_default_autocorrect_on_enter));
         mLmAutocorrect = prefs.getBoolean(Settings.PREF_LM_AUTOCORRECT,
                 res.getBoolean(R.bool.config_default_lm_autocorrect));
+        mSpaceTouchExpansion = prefs.getInt(Settings.PREF_SPACE_TOUCH_EXPANSION,
+                res.getInteger(R.integer.config_default_space_touch_expansion));
         mUseContactsDict = prefs.getBoolean(Settings.PREF_KEY_USE_CONTACTS_DICT, true);
         mUsePersonalizedDicts = prefs.getBoolean(Settings.PREF_KEY_USE_PERSONALIZED_DICTS, true);
         mUseDoubleSpacePeriod = prefs.getBoolean(Settings.PREF_KEY_USE_DOUBLE_SPACE_PERIOD, true)
