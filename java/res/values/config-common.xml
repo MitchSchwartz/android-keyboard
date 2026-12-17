@@ -30,6 +30,8 @@
     <bool name="config_default_lm_autocorrect">false</bool>
     <!-- Default extra touch area around the space bar, in percent of the space bar height. -->
     <integer name="config_default_space_touch_expansion">15</integer>
+    <!-- Default value for whether autocorrect may split a word into two. -->
+    <bool name="config_default_autocorrect_missed_spaces">false</bool>
 
     <integer name="config_delay_in_milliseconds_to_update_shift_state">100</integer>
     <integer name="config_double_space_period_timeout">1100</integer>

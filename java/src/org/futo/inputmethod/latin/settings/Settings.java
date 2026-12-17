@@ -69,6 +69,7 @@ public final class Settings implements SharedPreferences.OnSharedPreferenceChang
     public static final int AUTOCORRECT_STRENGTH_MODEST = 1;
     public static final int AUTOCORRECT_STRENGTH_AGGRESSIVE = 2;
     public static final String PREF_SPACE_TOUCH_EXPANSION = "pref_space_touch_expansion";
+    public static final String PREF_AUTOCORRECT_MISSED_SPACES = "pref_autocorrect_missed_spaces";
     // PREF_SHOW_SUGGESTIONS_SETTING_OBSOLETE is obsolete. Use PREF_SHOW_SUGGESTIONS instead.
     public static final String PREF_SHOW_SUGGESTIONS_SETTING_OBSOLETE = "show_suggestions_setting";
     public static final String PREF_SHOW_SUGGESTIONS = "show_suggestions";

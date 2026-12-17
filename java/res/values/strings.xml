@@ -95,6 +95,10 @@
     <string name="space_touch_area_larger">Larger</string>
     <string name="space_touch_area_large">Large</string>
     <string name="space_touch_area_largest">Largest</string>
+    <!-- Title for the setting that lets autocorrect split a word into two [CHAR LIMIT=30] -->
+    <string name="autocorrect_missed_spaces">Autocorrect missed spaces</string>
+    <!-- Description for the Autocorrect missed spaces setting [CHAR LIMIT=65 (two lines) or 30 (fits on one line, preferable)] -->
+    <string name="autocorrect_missed_spaces_summary">When off, two-word fixes are suggested but never applied for you</string>
 
     <!-- Option to enable using next word suggestions. After the user types a space, with this option on, the keyboard will try to predict the next word. -->
     <string name="bigram_prediction">Next-word suggestions</string>

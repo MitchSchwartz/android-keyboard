@@ -151,6 +151,16 @@ val PredictiveTextMenu = UserSettingsMenu(
         },
 
         userSettingToggleSharedPrefs(
+            title = R.string.autocorrect_missed_spaces,
+            subtitle = R.string.autocorrect_missed_spaces_summary,
+            key = Settings.PREF_AUTOCORRECT_MISSED_SPACES,
+            default = { booleanResource(R.bool.config_default_autocorrect_missed_spaces) }
+        ).copy(
+            searchTags = R.string.auto_correction_tags,
+            visibilityCheck = { useSharedPrefsBool(Settings.PREF_AUTO_CORRECTION, true).value }
+        ),
+
+        userSettingToggleSharedPrefs(
             title = R.string.prediction_settings_smart_keyhit_detection,
             subtitle = R.string.prediction_settings_smart_keyhit_detection_subtitle,
             key = Settings.PREF_USE_DICT_KEY_BOOSTING,
