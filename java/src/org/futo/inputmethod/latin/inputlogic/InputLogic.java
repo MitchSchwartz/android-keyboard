@@ -918,6 +918,9 @@ public final class InputLogic {
         mConnection.commitText(replacement + tail, 1);
         mLastComposedWord.deactivate();
         mConnection.endBatchEdit();
+        // Some editors get their edits queued and sent at the end of each key event. This edit
+        // doesn't come from a key event, so send it now, or it waits for the next key press.
+        mConnection.send();
         return true;
     }
 
