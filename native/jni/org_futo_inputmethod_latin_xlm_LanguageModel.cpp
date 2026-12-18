@@ -1,5 +1,6 @@
 #define LOG_TAG "LatinIME: jni: LanguageModel"
 
+#include <cmath>
 #include "org_futo_inputmethod_latin_xlm_LanguageModel.h"
 
 #include <cstring> // for memset()
@@ -986,6 +987,52 @@ namespace latinime {
         env->ReleaseIntArrayElements(outScores, outArray, 0);
     }
 
+    // Total log-probability the model gives to the whole text, or NaN if it cannot be scored.
+    // Uses the model's own cache-free path, so only use it on a state that is not also being
+    // used for prediction.
+    static jfloat xlm_LanguageModel_scoreText(JNIEnv *env, jclass clazz, jlong dict, jstring text) {
+        GGML_UNUSED(clazz);
+        auto *state = reinterpret_cast<LanguageModelState *>(dict);
+        if(state == nullptr) return NAN;
+
+        std::string textString = jstring2string(env, text);
+        token_sequence tokens = state->model->tokenize(trim(textString));
+        tokens.insert(tokens.begin(), 1); // BOS
+
+        const int maxTokens = 256;
+        const int n = (int)tokens.size();
+        if(n < 2 || n > maxTokens) return NAN;
+
+        llama_context *ctx = state->model->context();
+        llama_batch batch = state->model->adapter->batch;
+        batch.n_tokens = n;
+        for(int i = 0; i < n; i++) {
+            batch.token[i] = tokens[i];
+            batch.pos[i] = (llama_pos)i;
+            batch.seq_id[i][0] = 0;
+            batch.n_seq_id[i] = 1;
+            batch.logits[i] = true;
+        }
+
+        llama_kv_cache_seq_rm(ctx, 0, 0, -1);
+        if(llama_decode(ctx, batch) != 0) return NAN;
+
+        const int nVocab = (int)llama_n_vocab(llama_get_model(ctx));
+        double total = 0.0;
+        for(int i = 0; i + 1 < n; i++) {
+            const float *logits = llama_get_logits_ith(ctx, i);
+            float maxLogit = logits[0];
+            for(int j = 1; j < nVocab; j++) if(logits[j] > maxLogit) maxLogit = logits[j];
+            double sum = 0.0;
+            for(int j = 0; j < nVocab; j++) sum += expf(logits[j] - maxLogit);
+            total += (double)(logits[tokens[i + 1]] - maxLogit) - log(sum);
+        }
+
+        // The cache now holds this text, so make sure nothing mistakes it for a prompt.
+        llama_kv_cache_seq_rm(ctx, 0, 0, -1);
+        return (jfloat)total;
+    }
+
     static void xlm_LanguageModel_getSuggestions(JNIEnv *env, jclass clazz,
          // inputs
          jlong dict,
@@ -1280,6 +1327,11 @@ namespace latinime {
                     const_cast<char *>("getSuggestionsNative"),
                     const_cast<char *>("(JJLjava/lang/String;Ljava/lang/String;I[I[IF[Ljava/lang/String;[Ljava/lang/String;[F)V"),
                     reinterpret_cast<void *>(xlm_LanguageModel_getSuggestions)
+            },
+            {
+                    const_cast<char *>("scoreTextNative"),
+                    const_cast<char *>("(JLjava/lang/String;)F"),
+                    reinterpret_cast<void *>(xlm_LanguageModel_scoreText)
             },
             {
                     const_cast<char *>("rescoreSuggestionsNative"),

@@ -30,7 +30,7 @@ data class ComposeInfo(
 
 class LanguageModel(
     val applicationContext: Context,
-    val lifecycleScope: LifecycleCoroutineScope,
+    val lifecycleScope: LifecycleCoroutineScope?,
     val modelInfoLoader: ModelInfoLoader,
     val locale: Locale
 ) {
@@ -46,6 +46,32 @@ class LanguageModel(
         }
     }
 
+
+    /** Loads the model on the calling thread. For callers that only want to score text. */
+    @Synchronized
+    fun loadBlocking(): Boolean {
+        JniUtils.loadNativeLibrary()
+        if (mNativeState == 0L) {
+            mNativeState = openNative(modelInfoLoader.path.absolutePath)
+        }
+        return mNativeState != 0L
+    }
+
+    /**
+     * The model's total log-probability for the whole text (higher is likelier), or NaN. Do not
+     * use on a model that is also used for predictions.
+     */
+    @Synchronized
+    fun scoreSentence(text: String): Float =
+        if (mNativeState == 0L) Float.NaN else scoreTextNative(mNativeState, text)
+
+    @Synchronized
+    fun closeBlocking() {
+        if (mNativeState != 0L) {
+            closeNative(mNativeState)
+            mNativeState = 0
+        }
+    }
 
     private fun getComposeInfo(composedData: ComposedData): ComposeInfo {
         var partialWord = composedData.mTypedWord
@@ -373,6 +399,8 @@ class LanguageModel(
         outStrings: Array<String?>,
         outProbs: FloatArray
     )
+
+    private external fun scoreTextNative(state: Long, text: String): Float
 
     private external fun rescoreSuggestionsNative(
         state: Long,

@@ -7,6 +7,7 @@ import android.util.Log
 import androidx.annotation.Keep
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.runBlocking
 import org.futo.inputmethod.annotations.ExternallyReferenced
 import org.futo.inputmethod.latin.R
 import org.futo.inputmethod.latin.uix.SettingsKey
@@ -184,6 +185,11 @@ object ModelPaths {
 
         signalReloadModels()
     }
+
+    /** For Java callers on a background thread. */
+    @JvmStatic
+    fun getModelOptionsBlocking(context: Context): Map<String, ModelInfoLoader> =
+        runBlocking { getModelOptions(context) }
 
     suspend fun getModelOptions(context: Context): Map<String, ModelInfoLoader> {
         ensureDefaultModelExists(context)

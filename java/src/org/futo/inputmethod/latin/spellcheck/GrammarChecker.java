@@ -141,6 +141,19 @@ public final class GrammarChecker {
             }
             if (!overlaps) issues.add(rule);
         }
+        final int knownCount = issues.size();
+        for (final Issue confusable : ConfusableChecker.check(text)) {
+            boolean overlaps = false;
+            for (int i = 0; i < knownCount; ++i) {
+                final Issue k = issues.get(i);
+                if (confusable.mStart < k.mStart + k.mLength
+                        && k.mStart < confusable.mStart + confusable.mLength) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (!overlaps) issues.add(confusable);
+        }
         return issues;
     }
 
