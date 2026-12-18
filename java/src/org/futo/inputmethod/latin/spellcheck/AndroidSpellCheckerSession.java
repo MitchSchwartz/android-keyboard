@@ -18,6 +18,7 @@ package org.futo.inputmethod.latin.spellcheck;
 
 import android.annotation.TargetApi;
 import android.content.Context;
+import android.content.SharedPreferences;
 import android.content.res.Resources;
 import android.os.Binder;
 import android.os.Build;
@@ -29,6 +30,8 @@ import android.view.textservice.TextInfo;
 
 import org.futo.inputmethod.compat.TextInfoCompatUtils;
 import org.futo.inputmethod.latin.NgramContext;
+import org.futo.inputmethod.latin.settings.Settings;
+import org.futo.inputmethod.latin.uix.PreferenceUtils;
 import org.futo.inputmethod.latin.utils.SpannableStringUtils;
 
 import java.util.ArrayList;
@@ -138,7 +141,55 @@ public final class AndroidSpellCheckerSession extends AndroidWordLevelSpellCheck
                 retval[i] = tempSsi;
             }
         }
+        if (isGrammarCheckEnabled()) {
+            for (int i = 0; i < retval.length; ++i) {
+                retval[i] = addGrammarIssues(textInfos[i], retval[i]);
+            }
+        }
         return retval;
+    }
+
+    private boolean isGrammarCheckEnabled() {
+        final String localeStr = getLocale();
+        if (TextUtils.isEmpty(localeStr)
+                || !GrammarChecker.supportsLocale(new Locale(localeStr))) {
+            return false;
+        }
+        final SharedPreferences prefs = PreferenceUtils.INSTANCE.getDefaultSharedPreferences(mContext);
+        return prefs.getBoolean(Settings.PREF_GRAMMAR_CHECK, true);
+    }
+
+    /**
+     * Adds an entry for each grammar issue found in the text. These can overlap the per-word
+     * entries, the same way the apostrophe fix above does.
+     */
+    private static SentenceSuggestionsInfo addGrammarIssues(final TextInfo ti,
+            final SentenceSuggestionsInfo ssi) {
+        final java.util.List<GrammarChecker.Issue> issues =
+                GrammarChecker.check(TextInfoCompatUtils.getCharSequenceOrString(ti));
+        if (issues.isEmpty()) {
+            return ssi;
+        }
+        final int n = ssi == null ? 0 : ssi.getSuggestionsCount();
+        final int total = n + issues.size();
+        final int[] offsets = new int[total];
+        final int[] lengths = new int[total];
+        final SuggestionsInfo[] infos = new SuggestionsInfo[total];
+        for (int i = 0; i < n; ++i) {
+            offsets[i] = ssi.getOffsetAt(i);
+            lengths[i] = ssi.getLengthAt(i);
+            infos[i] = ssi.getSuggestionsInfoAt(i);
+        }
+        for (int i = 0; i < issues.size(); ++i) {
+            final GrammarChecker.Issue issue = issues.get(i);
+            final SuggestionsInfo info = new SuggestionsInfo(
+                    SuggestionsInfo.RESULT_ATTR_LOOKS_LIKE_GRAMMAR_ERROR, issue.mSuggestions);
+            info.setCookieAndSequence(ti.getCookie(), ti.getSequence());
+            offsets[n + i] = issue.mStart;
+            lengths[n + i] = issue.mLength;
+            infos[n + i] = info;
+        }
+        return new SentenceSuggestionsInfo(infos, offsets, lengths);
     }
 
     /**

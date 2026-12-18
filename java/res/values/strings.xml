@@ -54,6 +54,10 @@
 
     <!-- Option to enable showing suggestions -->
     <string name="prefs_show_suggestions">Show correction suggestions</string>
+    <!-- Title of the setting that turns on grammar checks in the spell checker [CHAR LIMIT=40] -->
+    <string name="grammar_check">Check grammar</string>
+    <!-- Summary of the grammar check setting [CHAR LIMIT=100] -->
+    <string name="grammar_check_summary">Also underline simple English grammar mistakes in the system spell checker</string>
     <!-- Description for show suggestions -->
     <string name="prefs_show_suggestions_summary">Display suggested words while typing</string>
 
