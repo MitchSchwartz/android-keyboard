@@ -1,6 +1,7 @@
 package org.futo.inputmethod.engine.general
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -12,6 +13,7 @@ import org.futo.inputmethod.latin.settings.Settings
 import org.futo.inputmethod.latin.spellcheck.ConfusableChecker
 import org.futo.inputmethod.latin.spellcheck.GrammarChecker
 import org.futo.inputmethod.latin.spellcheck.HarperNative
+import org.futo.inputmethod.latin.spellcheck.MindTypeChecker
 import org.futo.inputmethod.latin.uix.GrammarFix
 import org.futo.inputmethod.latin.uix.PreferenceUtils
 
@@ -47,6 +49,7 @@ class GrammarAssist(
         if (isEnabled()) {
             HarperNative.warmUpInBackground()
             ConfusableChecker.warmUpInBackground(context)
+            MindTypeChecker.warmUpInBackground(context)
         }
     }
 
@@ -71,52 +74,79 @@ class GrammarAssist(
         val ch = last[0]
         if (!(Character.isWhitespace(ch) || ch == '.' || ch == ',' || ch == '!' || ch == '?'
                     || ch == ';' || ch == ':')) return
-        if (!isEnabled()) return
+        scheduleCheck(CHECK_DELAY_MS)
+    }
 
+    /**
+     * Checks the recent text after [delayMs]. The cursor is read when the check runs, not now, so
+     * the check still happens if the editor reports the cursor late, as some do after a fix.
+     */
+    private fun scheduleCheck(delayMs: Long) {
+        checkJob?.cancel()
+        if (!isEnabled()) return
+        val connection = inputLogic.mConnection
         checkJob = helper.lifecycleScope.launch {
-            delay(CHECK_DELAY_MS)
+            delay(delayMs)
+            if (inputLogic.mWordComposer.isComposingWord || connection.hasSelection()) return@launch
+            val cursor = connection.mExpectedSelStart
             val text = connection.getTextBeforeCursor(MAX_TEXT, 0)?.toString() ?: return@launch
-            if (connection.mExpectedSelStart != cursor || text.isBlank()) return@launch
+            if (text.isBlank()) return@launch
             val fieldStart = cursor - text.length
             val windowStart = sentenceWindowStart(text)
             val window = text.substring(windowStart)
 
             val issues = withContext(Dispatchers.Default) { GrammarChecker.checkAll(window) }
 
-            if (connection.mExpectedSelStart != cursor) return@launch
-            val issue = issues
+            if (connection.mExpectedSelStart != cursor) {
+                Log.d(TAG, "Cursor moved during the check, skipped")
+                return@launch
+            }
+            val candidates = issues
                 .filter { it.mSuggestions.isNotEmpty() }
                 .map { Triple(fieldStart + windowStart + it.mStart,
                     window.substring(it.mStart, it.mStart + it.mLength), it.mSuggestions[0]) }
                 .filter { (start, original, replacement) ->
                     key(start, original, replacement) !in ignored
                 }
-                .maxByOrNull { it.first }
-            if (issue == null) {
+                .sortedByDescending { it.first }
+                .take(MAX_FIXES)
+            Log.d(TAG, "Check found ${issues.size} issues, offering ${candidates.size}")
+            if (candidates.isEmpty()) {
                 clear()
                 return@launch
             }
-            show(issue.first, issue.second, issue.third)
+            show(candidates)
         }
     }
 
     private fun key(start: Int, original: String, replacement: String) =
         "$start|$original|$replacement"
 
-    private fun show(start: Int, original: String, replacement: String) {
-        lateinit var fix: GrammarFix
-        fix = GrammarFix(
-            original = original,
-            replacement = replacement,
-            start = start,
-            apply = { apply(fix) },
-            dismiss = {
-                ignored.add(key(fix.start, fix.original, fix.replacement))
-                clear()
-            },
-        )
-        current = fix
-        helper.setGrammarFix(fix)
+    /** Shows the fix nearest the cursor, with the rest available from its long-press menu. */
+    private fun show(candidates: List<Triple<Int, String, String>>) {
+        val dismissAll = {
+            for ((start, original, replacement) in candidates) ignored.add(key(start, original, replacement))
+            clear()
+        }
+        val fixes = candidates.map { (start, original, replacement) ->
+            lateinit var fix: GrammarFix
+            fix = GrammarFix(
+                original = original,
+                replacement = replacement,
+                start = start,
+                apply = { apply(fix) },
+                dismiss = {
+                    ignored.add(key(fix.start, fix.original, fix.replacement))
+                    clear()
+                    scheduleCheck(0)
+                },
+                dismissAll = dismissAll,
+            )
+            fix
+        }
+        val primary = fixes[0].copy(others = fixes.drop(1))
+        current = primary
+        helper.setGrammarFix(primary)
     }
 
     private fun apply(fix: GrammarFix) {
@@ -124,7 +154,8 @@ class GrammarAssist(
         val distance = inputLogic.mConnection.mExpectedSelStart - fix.start
         if (inputLogic.replaceTextBeforeCursor(distance, fix.original, fix.replacement)) {
             afterReplace()
-            onEvent()
+            // Offer the next fix, if any. The wait lets the editor report the new cursor.
+            scheduleCheck(AFTER_FIX_DELAY_MS)
         }
     }
 
@@ -136,10 +167,14 @@ class GrammarAssist(
     }
 
     companion object {
+        private const val TAG = "GrammarAssist"
         private const val CHECK_DELAY_MS = 400L
+        private const val AFTER_FIX_DELAY_MS = 250L
+        private const val MAX_FIXES = 8
+        private const val WINDOW_SENTENCES = 6
         private const val MAX_TEXT = 400
 
-        /** Start of the last two sentences, so the check stays quick and on recent text. */
+        /** Start of the last few sentences, so the check stays quick and on recent text. */
         fun sentenceWindowStart(text: String): Int {
             var boundaries = 0
             var i = text.length - 1
@@ -149,7 +184,7 @@ class GrammarAssist(
                 val ch = text[i]
                 if (ch == '\n' || (ch in ".!?" && i + 1 < text.length && text[i + 1].isWhitespace())) {
                     boundaries++
-                    if (boundaries == 2) return i + 1
+                    if (boundaries == WINDOW_SENTENCES) return i + 1
                 }
                 i--
             }

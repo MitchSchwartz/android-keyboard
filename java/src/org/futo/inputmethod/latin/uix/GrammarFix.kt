@@ -8,4 +8,10 @@ data class GrammarFix(
     val start: Int,
     val apply: () -> Unit,
     val dismiss: () -> Unit,
-)
+    /** The other fixes waiting in the checked text, nearest the cursor first. */
+    val others: List<GrammarFix> = emptyList(),
+    /** Dismisses this fix and all of [others]. */
+    val dismissAll: () -> Unit = dismiss,
+) {
+    val more: Int get() = others.size
+}

@@ -14,6 +14,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -46,6 +47,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -67,6 +70,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Alignment.Companion.Center
 import androidx.compose.ui.Alignment.Companion.CenterVertically
@@ -1853,18 +1857,21 @@ fun PreviewExpandedActionBarDynamicDark() {
 @Composable
 private fun GrammarFixPill(fix: GrammarFix, onFeedback: () -> Unit) {
     val description = stringResource(R.string.grammar_fix_talkback, fix.original, fix.replacement)
+    val menuLabel = stringResource(R.string.grammar_fix_menu)
+    var menuOpen by remember(fix) { mutableStateOf(false) }
     Box(
         Modifier
             .fillMaxHeight()
             .combinedClickable(
                 onClick = { onFeedback(); fix.apply() },
-                onLongClick = { onFeedback(); fix.dismiss() }
+                onLongClick = { onFeedback(); menuOpen = true }
             )
             .padding(4.dp)
             .clearAndSetSemantics {
                 role = Role.Button
                 contentDescription = description
                 onClick(action = { fix.apply(); true })
+                onLongClick(label = menuLabel, action = { menuOpen = true; true })
             }
     ) {
         Surface(
@@ -1876,12 +1883,26 @@ private fun GrammarFixPill(fix: GrammarFix, onFeedback: () -> Unit) {
                 modifier = Modifier.padding(horizontal = 8.dp).fillMaxHeight()
             ) {
                 Text(
-                    text = fix.original + " \u2192 " + fix.replacement,
+                    text = fix.original + " \u2192 " + fix.replacement +
+                            if (fix.more > 0) "  +${fix.more}" else "",
                     style = Typography.Small,
                     color = LocalKeyboardScheme.current.onPrimaryContainer,
                     maxLines = 1
                 )
             }
+        }
+        // Every fix in the checked text, so any of them can be picked, plus dismissing them all.
+        DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+            for (choice in listOf(fix) + fix.others) {
+                DropdownMenuItem(
+                    text = { Text(choice.original + " \u2192 " + choice.replacement, maxLines = 1) },
+                    onClick = { menuOpen = false; choice.apply() }
+                )
+            }
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.grammar_fix_dismiss_all), maxLines = 1) },
+                onClick = { menuOpen = false; fix.dismissAll() }
+            )
         }
     }
 }

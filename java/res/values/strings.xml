@@ -57,7 +57,11 @@
     <!-- Title of the setting that turns on grammar checks in the spell checker [CHAR LIMIT=40] -->
     <string name="grammar_check">Check grammar</string>
     <string name="grammar_suggestions">Grammar fixes in the suggestion bar</string>
-    <string name="grammar_suggestions_summary">After each sentence, offer a fix for an English grammar mistake in the suggestion bar. Works in every app. Long-press a fix to dismiss it.</string>
+    <string name="grammar_suggestions_summary">After each sentence, offer a fix for an English grammar mistake in the suggestion bar. Works in every app. Long-press a fix to pick from all of them or dismiss them.</string>
+    <string name="grammar_model">Grammar model</string>
+    <string name="grammar_model_summary">Also check grammar with a small on-device model (MindType tagger) that catches more mistakes, such as \"I seen it\" and \"He don\'t like it\". Used by grammar check and the suggestion bar.</string>
+    <string name="grammar_fix_menu">Show all fixes</string>
+    <string name="grammar_fix_dismiss_all">Dismiss all</string>
     <string name="grammar_fix_talkback">Replace %1$s with %2$s</string>
     <!-- Summary of the grammar check setting [CHAR LIMIT=100] -->
     <string name="grammar_check_summary">Also underline simple English grammar mistakes in the system spell checker</string>

@@ -13,3 +13,5 @@ java/res/raw/mozc.data
 java/src/org/futo/inputmethod/keyboard/internal/KeyboardTextsTable.java
 
 atl/
+# MindType grammar tagger, fetched by tools/mindtype/fetch-model.sh
+java/assets/mindtype/

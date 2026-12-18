@@ -169,6 +169,13 @@ val PredictiveTextMenu = UserSettingsMenu(
         ),
 
         userSettingToggleSharedPrefs(
+            title = R.string.grammar_model,
+            subtitle = R.string.grammar_model_summary,
+            key = Settings.PREF_GRAMMAR_MODEL,
+            default = {true}
+        ),
+
+        userSettingToggleSharedPrefs(
             title = R.string.use_personalized_dicts,
             subtitle = R.string.use_personalized_dicts_summary,
             key = Settings.PREF_KEY_USE_PERSONALIZED_DICTS,

@@ -96,6 +96,7 @@ public final class AndroidSpellCheckerService extends SpellCheckerService
         if (prefs.getBoolean(org.futo.inputmethod.latin.settings.Settings.PREF_GRAMMAR_CHECK, true)) {
             HarperNative.warmUpInBackground();
             ConfusableChecker.warmUpInBackground(this);
+            MindTypeChecker.warmUpInBackground(this);
         }
         onSharedPreferenceChanged(prefs, PREF_USE_CONTACTS_KEY);
     }

@@ -154,6 +154,18 @@ public final class GrammarChecker {
             }
             if (!overlaps) issues.add(confusable);
         }
+        final int beforeModel = issues.size();
+        for (final Issue fix : MindTypeChecker.check(text)) {
+            boolean overlaps = false;
+            for (int i = 0; i < beforeModel; ++i) {
+                final Issue k = issues.get(i);
+                if (fix.mStart < k.mStart + k.mLength && k.mStart < fix.mStart + fix.mLength) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (!overlaps) issues.add(fix);
+        }
         return issues;
     }
 
