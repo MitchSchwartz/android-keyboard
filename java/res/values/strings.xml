@@ -56,6 +56,9 @@
     <string name="prefs_show_suggestions">Show correction suggestions</string>
     <!-- Title of the setting that turns on grammar checks in the spell checker [CHAR LIMIT=40] -->
     <string name="grammar_check">Check grammar</string>
+    <string name="grammar_suggestions">Grammar fixes in the suggestion bar</string>
+    <string name="grammar_suggestions_summary">After each sentence, offer a fix for an English grammar mistake in the suggestion bar. Works in every app. Long-press a fix to dismiss it.</string>
+    <string name="grammar_fix_talkback">Replace %1$s with %2$s</string>
     <!-- Summary of the grammar check setting [CHAR LIMIT=100] -->
     <string name="grammar_check_summary">Also underline simple English grammar mistakes in the system spell checker</string>
     <!-- Description for show suggestions -->

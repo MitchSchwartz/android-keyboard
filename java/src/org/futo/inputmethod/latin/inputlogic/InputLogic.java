@@ -898,6 +898,30 @@ public final class InputLogic {
     }
 
     /**
+     * Replaces {@code original}, which starts {@code distanceFromCursor} characters before the
+     * cursor, with {@code replacement}, keeping the text after it. Returns false and changes
+     * nothing if the text there is no longer {@code original}.
+     */
+    public boolean replaceTextBeforeCursor(final int distanceFromCursor, final String original,
+            final String replacement) {
+        if (mConnection.hasSelection() || distanceFromCursor < original.length()) return false;
+        final CharSequence before = mConnection.getTextBeforeCursor(distanceFromCursor, 0);
+        if (before == null || before.length() != distanceFromCursor
+                || !before.toString().startsWith(original)) {
+            return false;
+        }
+        final String tail = before.toString().substring(original.length());
+        mConnection.beginBatchEdit();
+        mConnection.finishComposingText();
+        mWordComposer.reset(true);
+        mConnection.deleteTextBeforeCursor(distanceFromCursor);
+        mConnection.commitText(replacement + tail, 1);
+        mLastComposedWord.deactivate();
+        mConnection.endBatchEdit();
+        return true;
+    }
+
+    /**
      * Keeps two-word fixes for a missed space where the user can pick them. Unless allowed, they
      * are never autocorrected. Also offers "one two" when "one.two" was typed.
      */

@@ -8,6 +8,12 @@ import android.view.View
 import androidx.annotation.RequiresApi
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -823,6 +829,7 @@ fun ActionBar(
     keyboardManagerForAction: KeyboardManagerForAction? = null,
     quickClipState: QuickClipState? = null,
     onQuickClipDismiss: () -> Unit = {},
+    grammarFix: GrammarFix? = null,
     onInlineSuggestionsDismiss: () -> Unit = {},
     needToUseExpandableSuggestionUi: Boolean = false,
     loading: Boolean = false,
@@ -917,6 +924,14 @@ fun ActionBar(
                         } else if(quickClipState != null) {
                             QuickClipView(quickClipState, onQuickClipDismiss)
                         } else if (words != null) {
+                            if (grammarFix != null) {
+                                GrammarFixPill(grammarFix) {
+                                    keyboardManagerForAction?.performHapticAndAudioFeedback(
+                                        Constants.CODE_TAB,
+                                        view
+                                    )
+                                }
+                            }
                             SuggestionItems(
                                 words,
                                 onClick = {
@@ -1833,4 +1848,40 @@ fun PreviewActionBarLoadingDynamicDark() {
 @Preview
 fun PreviewExpandedActionBarDynamicDark() {
     PreviewExpandedActionBar(DynamicDarkTheme)
+}
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun GrammarFixPill(fix: GrammarFix, onFeedback: () -> Unit) {
+    val description = stringResource(R.string.grammar_fix_talkback, fix.original, fix.replacement)
+    Box(
+        Modifier
+            .fillMaxHeight()
+            .combinedClickable(
+                onClick = { onFeedback(); fix.apply() },
+                onLongClick = { onFeedback(); fix.dismiss() }
+            )
+            .padding(4.dp)
+            .clearAndSetSemantics {
+                role = Role.Button
+                contentDescription = description
+                onClick(action = { fix.apply(); true })
+            }
+    ) {
+        Surface(
+            color = LocalKeyboardScheme.current.primaryContainer,
+            shape = RoundedCornerShape(8.dp)
+        ) {
+            Row(
+                verticalAlignment = CenterVertically,
+                modifier = Modifier.padding(horizontal = 8.dp).fillMaxHeight()
+            ) {
+                Text(
+                    text = fix.original + " \u2192 " + fix.replacement,
+                    style = Typography.Small,
+                    color = LocalKeyboardScheme.current.onPrimaryContainer,
+                    maxLines = 1
+                )
+            }
+        }
+    }
 }

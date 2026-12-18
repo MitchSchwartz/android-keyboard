@@ -111,6 +111,11 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
         this
     )
 
+    private val grammarAssist = GrammarAssist(helper, inputLogic) {
+        helper.keyboardSwitcher.requestUpdatingShiftState(getCurrentAutoCapsState())
+        updateSuggestions(SuggestedWords.INPUT_STYLE_TYPING)
+    }
+
     private val settings = Settings.getInstance()
 
     private val suggestionBlacklist = SuggestionBlacklist(
@@ -257,6 +262,7 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
             RichInputMethodManager.getInstance().combiningRulesExtraValueOfCurrentSubtype,
             settings.current
         )
+        grammarAssist.onStartInput()
 
         cancelSync()
     }
@@ -286,6 +292,7 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
     }
 
     override fun onFinishInput() {
+        grammarAssist.onFinishInput()
         inputLogic.finishInput()
         dictionaryFacilitator.onFinishInput(context)
         updateSuggestionJob?.cancel()
@@ -393,6 +400,8 @@ class GeneralIME(val helper: IMEHelper) : IMEInterface, WordLearner, SuggestionS
 
             updateSuggestions(inputStyle)
         }
+
+        if (inputTransaction != null) grammarAssist.onEvent()
     }
 
     override fun onEvent(event: Event) = onEventInternal(event)

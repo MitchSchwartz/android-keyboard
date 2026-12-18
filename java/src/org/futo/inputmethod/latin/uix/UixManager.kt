@@ -743,6 +743,7 @@ class UixManager(private val latinIME: LatinIME) {
                             else null
                     },
                     onQuickClipDismiss = { quickClipState.value = null },
+                    grammarFix = grammarFixState.value,
                     onInlineSuggestionsDismiss = { this@UixManager.inlineSuggestions.value = emptyList() },
                     needToUseExpandableSuggestionUi = needToUseExpandableSuggestionUi,
                     loading = latinIME.imeManager.isImeLoading()
@@ -1612,6 +1613,9 @@ class UixManager(private val latinIME: LatinIME) {
             }
         }
     }
+
+    private val grammarFixState: MutableState<GrammarFix?> = mutableStateOf(null)
+    fun setGrammarFix(fix: GrammarFix?) { grammarFixState.value = fix }
 
     private val quickClipState: MutableState<QuickClipState?> = mutableStateOf(null)
     fun dismissQuickClips() { quickClipState.value = null }

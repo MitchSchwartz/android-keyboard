@@ -116,6 +116,10 @@ class IMEHelper(
     fun isImeActive(ime: IMEInterface) =
         latinIME.imeManager.getActiveIME(Settings.getInstance().current) == ime
 
+    fun setGrammarFix(fix: org.futo.inputmethod.latin.uix.GrammarFix?) {
+        latinIME.uixManager.setGrammarFix(fix)
+    }
+
     fun setPreedit(preEdit: FloatingPreEdit?) {
         latinIME.uixManager.setPreedit(preEdit)
     }
