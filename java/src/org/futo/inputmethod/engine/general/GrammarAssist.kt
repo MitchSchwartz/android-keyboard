@@ -50,6 +50,9 @@ class GrammarAssist(
             HarperNative.warmUpInBackground()
             ConfusableChecker.warmUpInBackground(context)
             MindTypeChecker.warmUpInBackground(context)
+            // Check text that is already in the field, such as a reopened draft. The wait gives
+            // the models time to load and the editor time to report the cursor.
+            scheduleCheck(START_CHECK_DELAY_MS)
         }
     }
 
@@ -170,6 +173,7 @@ class GrammarAssist(
         private const val TAG = "GrammarAssist"
         private const val CHECK_DELAY_MS = 400L
         private const val AFTER_FIX_DELAY_MS = 250L
+        private const val START_CHECK_DELAY_MS = 1000L
         private const val MAX_FIXES = 8
         private const val WINDOW_SENTENCES = 6
         private const val MAX_TEXT = 400
