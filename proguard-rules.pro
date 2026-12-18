@@ -67,3 +67,7 @@
 
 # Keep swipe
 -keep class org.futo.ml.inference.** { *; }
+# Harper grammar checker JNI entry points
+-keep class org.futo.inputmethod.latin.spellcheck.HarperNative {
+    private static native <methods>;
+}

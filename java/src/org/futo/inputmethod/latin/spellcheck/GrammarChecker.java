@@ -39,7 +39,7 @@ public final class GrammarChecker {
         public final int mLength;
         public final String[] mSuggestions;
 
-        Issue(final int start, final int length, final String suggestion) {
+        public Issue(final int start, final int length, final String suggestion) {
             mStart = start;
             mLength = length;
             mSuggestions = new String[]{suggestion};
@@ -113,6 +113,35 @@ public final class GrammarChecker {
     /** Whether grammar checking is available for this locale. */
     public static boolean supportsLocale(final Locale locale) {
         return locale != null && "en".equals(locale.getLanguage());
+    }
+
+    /**
+     * Grammar issues from Harper where it is available, topped up with the built-in rules for
+     * anything Harper did not already flag.
+     */
+    public static List<Issue> checkAll(final CharSequence text) {
+        final List<Issue> issues = new ArrayList<>();
+        final String s = text == null ? "" : text.toString();
+        for (final Issue harper : HarperNative.check(s)) {
+            // Harper flags correct uses such as "that that" and "had had".
+            final String original = s.substring(harper.mStart, harper.mStart + harper.mLength)
+                    .toLowerCase(Locale.ENGLISH);
+            if (original.equals("that that") || original.equals("had had")) continue;
+            issues.add(harper);
+        }
+        final int harperCount = issues.size();
+        for (final Issue rule : check(text)) {
+            boolean overlaps = false;
+            for (int i = 0; i < harperCount; ++i) {
+                final Issue h = issues.get(i);
+                if (rule.mStart < h.mStart + h.mLength && h.mStart < rule.mStart + rule.mLength) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (!overlaps) issues.add(rule);
+        }
+        return issues;
     }
 
     public static List<Issue> check(final CharSequence text) {

@@ -1,0 +1,22 @@
+[package]
+name = "harper-jni"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+
+[lib]
+name = "futo_harper"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+harper-core = { version = "2", default-features = false, features = ["concurrent"] }
+jni = "0.21"
+
+[target.'cfg(target_os = "android")'.dependencies]
+android_log-sys = "0.3"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true

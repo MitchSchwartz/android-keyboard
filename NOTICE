@@ -193,3 +193,5 @@ up to commit d847619a2b48945465f840b8d81644fa455cc115.
 
 
 Includes Dictionaries © Lexiteria LLC.  Used by permission.
+
+Includes Harper (https://github.com/Automattic/harper), an offline grammar checker, used under the Apache License 2.0.

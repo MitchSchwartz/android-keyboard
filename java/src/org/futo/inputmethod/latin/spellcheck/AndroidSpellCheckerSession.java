@@ -166,7 +166,7 @@ public final class AndroidSpellCheckerSession extends AndroidWordLevelSpellCheck
     private static SentenceSuggestionsInfo addGrammarIssues(final TextInfo ti,
             final SentenceSuggestionsInfo ssi) {
         final java.util.List<GrammarChecker.Issue> issues =
-                GrammarChecker.check(TextInfoCompatUtils.getCharSequenceOrString(ti));
+                GrammarChecker.checkAll(TextInfoCompatUtils.getCharSequenceOrString(ti));
         if (issues.isEmpty()) {
             return ssi;
         }

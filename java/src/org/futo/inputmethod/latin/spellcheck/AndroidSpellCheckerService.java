@@ -93,6 +93,9 @@ public final class AndroidSpellCheckerService extends SpellCheckerService
                 getString(R.string.spellchecker_recommended_threshold_value));
         final SharedPreferences prefs = PreferenceUtils.INSTANCE.getDefaultSharedPreferences(this);
         prefs.registerOnSharedPreferenceChangeListener(this);
+        if (prefs.getBoolean(org.futo.inputmethod.latin.settings.Settings.PREF_GRAMMAR_CHECK, true)) {
+            HarperNative.warmUpInBackground();
+        }
         onSharedPreferenceChanged(prefs, PREF_USE_CONTACTS_KEY);
     }
 

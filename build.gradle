@@ -328,6 +328,8 @@ android {
 
     sourceSets {
         main {
+            // Harper grammar checker, built with cargo-ndk from native/harper-jni
+            jniLibs.srcDirs += ['native/harper-jni/jniLibs']
             res.srcDirs = [
                     'java/res',
                     translationsWithoutEngValues('translations/core'),
